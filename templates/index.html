@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingoQuest - Learn Languages</title>
+  <style>
+    :root {
+      --bg: #131f24;
+      --card: #1d2f38;
+      --text: #f1f7fb;
+      --muted: #9eb3bd;
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --red: #ff4b4b;
+      --red-dark: #ea2b2b;
+      --blue: #1cb0f6;
+      --yellow: #ffc800;
+      --border: #2f4652;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 2px solid var(--border);
+      background: #0f1a1f;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 1.3rem; font-weight: 800; color: var(--green); letter-spacing: 0.5px; }
+    .stats { display: flex; gap: 16px; font-weight: 700; font-size: 0.95rem; }
+    .stat-xp { color: var(--yellow); }
+    .stat-streak { color: #ff9600; }
+    .stat-hearts { color: var(--red); }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero { text-align: center; margin-bottom: 28px; }
+    .hero h1 { font-size: 1.8rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.98rem; }
+
+    .lesson-grid { display: flex; flex-direction: column; gap: 16px; }
+    .lesson-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-bottom: 5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s;
+    }
+    .lesson-card:hover { border-color: var(--blue); }
+    .lesson-card:active { transform: translateY(2px); }
+    .lesson-info h3 { font-size: 1.2rem; margin-bottom: 4px; }
+    .lesson-info p { color: var(--muted); font-size: 0.9rem; }
+    .badge {
+      background: rgba(28, 176, 246, 0.15);
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .btn-start {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-bottom: 4px solid var(--green-dark);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .hidden { display: none !important; }
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .progress-track {
+      flex: 1;
+      height: 14px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .question-box { margin-bottom: 24px; }
+    .question-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .question-box h2 { font-size: 1.45rem; line-height: 1.35; margin-bottom: 8px; flex: 1; }
+    .pronunciation { color: var(--blue); font-weight: 600; font-size: 0.95rem; }
+
+    .audio-btn {
+      background: var(--blue);
+      color: #0b161b;
+      border: none;
+      border-bottom: 4px solid #1289c4;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.9rem;
+    }
+    .audio-btn:active { transform: translateY(2px); }
+    .audio-note { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-bottom: 4px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .option-btn:hover { border-color: var(--blue); }
+    .option-btn.selected {
+      border-color: var(--blue);
+      background: rgba(28, 176, 246, 0.14);
+      color: var(--blue);
+    }
+    .option-btn.correct {
+      border-color: var(--green);
+      background: rgba(88, 204, 2, 0.18);
+      color: var(--green);
+    }
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: rgba(255, 75, 75, 0.18);
+      color: var(--red);
+    }
+
+    .quiz-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f1a1f;
+      border-top: 2px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .quiz-footer.correct-bg { background: #1a2e12; border-top-color: var(--green); }
+    .quiz-footer.wrong-bg { background: #331616; border-top-color: var(--red); }
+
+    .footer-inner {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .feedback-text { font-weight: 800; font-size: 1.1rem; }
+    .feedback-sub { font-size: 0.9rem; font-weight: 500; margin-top: 2px; color: var(--text); }
+
+    .action-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-bottom: 4px solid var(--green-dark);
+      border-radius: 12px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-width: 130px;
+      text-transform: uppercase;
+    }
+    .action-btn:disabled {
+      background: var(--border);
+      border-bottom-color: #21323b;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .action-btn.wrong-btn { background: var(--red); border-bottom-color: var(--red-dark); }
+
+    .complete-box {
+      text-align: center;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 20px;
+      margin-top: 30px;
+    }
+    .complete-box h2 { font-size: 1.9rem; color: var(--yellow); margin-bottom: 10px; }
+    .complete-box p { color: var(--muted); margin-bottom: 24px; font-size: 1.05rem; }
+    .spacer { height: 100px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">🦉 LingoQuest</div>
+    <div class="stats">
+      <div class="stat-streak">🔥 <span id="streakVal">0</span></div>
+      <div class="stat-xp">⚡ <span id="xpVal">0</span> XP</div>
+      <div class="stat-hearts">❤️ <span id="heartsVal">5</span></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="homeView">
+      <div class="hero">
+        <h1>Your Language Path</h1>
+        <p>Pick a lesson, listen to pronunciation, earn XP, and keep your streak alive!</p>
+      </div>
+      <div class="lesson-grid">
+        {% for lesson in lessons %}
+        <div class="lesson-card" onclick="startLesson('{{ lesson.id }}')">
+          <div class="lesson-info">
+            <span class="badge">{{ lesson.language }}</span>
+            <h3>{{ lesson.title }}</h3>
+            <p>{{ lesson.description }} • {{ lesson.count }} questions</p>
+          </div>
+          <button class="btn-start">START</button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="quizView" class="hidden">
+      <div class="quiz-header">
+        <button class="close-btn" onclick="goHome()">✕</button>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-row">
+          <h2 id="questionText">Question goes here</h2>
+          <button class="audio-btn" id="audioBtn" type="button" onclick="speakCurrent()">🔊 Listen</button>
+        </div>
+        <div class="pronunciation" id="pronunciationText"></div>
+        <div class="audio-note" id="audioNote"></div>
+      </div>
+
+      <div class="options" id="optionsContainer"></div>
+      <div class="spacer"></div>
+    </div>
+
+    <div id="completeView" class="hidden">
+      <div class="complete-box">
+        <h2 id="completeTitle">Lesson Complete!</h2>
+        <p id="completeMsg">You earned +50 XP!</p>
+        <button class="action-btn" onclick="goHome()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-footer hidden" id="quizFooter">
+    <div class="footer-inner">
+      <div>
+        <div class="feedback-text" id="feedbackText"></div>
+        <div class="feedback-sub" id="feedbackSub"></div>
+      </div>
+      <button class="action-btn" id="actionBtn" onclick="handleAction()" disabled>Check</button>
+    </div>
+  </div>
+
+  <script>
+    let xp = parseInt(localStorage.getItem("lq_xp") || "0");
+    let streak = parseInt(localStorage.getItem("lq_streak") || "0");
+    let hearts = 5;
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let selectedOption = null;
+    let answered = false;
+    let sessionXp = 0;
+
+    function updateStatsUI() {
+      document.getElementById("xpVal").textContent = xp;
+      document.getElementById("streakVal").textContent = streak;
+      document.getElementById("heartsVal").textContent = hearts;
+    }
+    updateStatsUI();
+
+    function extractRussianText(q) {
+      // Extract text inside single quotes if present, else pronunciation, else prompt
+      const match = q.prompt.match(/'([^']+)'/);
+      if (match && match[1]) return match[1];
+      if (q.pronunciation) return q.pronunciation;
+      return q.prompt;
+    }
+
+    function speakCurrent() {
+      const note = document.getElementById("audioNote");
+      if (!("speechSynthesis" in window)) {
+        note.textContent = "Speech synthesis not supported on this browser.";
+        return;
+      }
+      const q = currentQuestions[currentIndex];
+      const text = extractRussianText(q);
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ru-RU";
+      utter.rate = 0.9;
+
+      const voices = window.speechSynthesis.getVoices();
+      const ruVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ru"));
+      if (ruVoice) utter.voice = ruVoice;
+
+      utter.onstart = () => { note.textContent = `Speaking: ${text}`; };
+      utter.onend = () => { note.textContent = ""; };
+      utter.onerror = () => {
+        note.textContent = "Russian voice pack may be missing on this phone (check Android TTS settings).";
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    async function startLesson(lessonId) {
+      const res = await fetch(`/api/lesson/${lessonId}`);
+      const data = await res.json();
+      currentQuestions = data.questions;
+      currentIndex = 0;
+      hearts = 5;
+      sessionXp = 0;
+      updateStatsUI();
+
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("completeView").classList.add("hidden");
+      document.getElementById("quizView").classList.remove("hidden");
+      document.getElementById("quizFooter").classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuestions[currentIndex];
+      selectedOption = null;
+      answered = false;
+
+      const pct = (currentIndex / currentQuestions.length) * 100;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      document.getElementById("questionText").textContent = q.prompt;
+      document.getElementById("pronunciationText").textContent = q.pronunciation ? `Pronunciation: ${q.pronunciation}` : "";
+      document.getElementById("audioNote").textContent = "";
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(btn, opt);
+        container.appendChild(btn);
+      });
+
+      const footer = document.getElementById("quizFooter");
+      footer.className = "quiz-footer";
+      document.getElementById("feedbackText").textContent = "";
+      document.getElementById("feedbackSub").textContent = "";
+
+      const actionBtn = document.getElementById("actionBtn");
+      actionBtn.textContent = "Check";
+      actionBtn.className = "action-btn";
+      actionBtn.disabled = true;
+    }
+
+    function selectOption(btn, opt) {
+      if (answered) return;
+      document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedOption = opt;
+      document.getElementById("actionBtn").disabled = false;
+    }
+
+    function handleAction() {
+      if (!answered) checkAnswer();
+      else nextQuestion();
+    }
+
+    function checkAnswer() {
+      answered = true;
+      const q = currentQuestions[currentIndex];
+      const footer = document.getElementById("quizFooter");
+      const fbText = document.getElementById("feedbackText");
+      const fbSub = document.getElementById("feedbackSub");
+      const actionBtn = document.getElementById("actionBtn");
+
+      document.querySelectorAll(".option-btn").forEach(btn => {
+        if (btn.textContent === q.answer) btn.classList.add("correct");
+        else if (btn.textContent === selectedOption) btn.classList.add("wrong");
+      });
+
+      if (selectedOption === q.answer) {
+        sessionXp += 10;
+        footer.classList.add("correct-bg");
+        fbText.textContent = "Correct! Nice work!";
+        fbText.style.color = "#58cc02";
+        fbSub.textContent = "+10 XP";
+        actionBtn.textContent = "Continue";
+      } else {
+        hearts = Math.max(0, hearts - 1);
+        updateStatsUI();
+        footer.classList.add("wrong-bg");
+        fbText.textContent = "Not quite!";
+        fbText.style.color = "#ff4b4b";
+        fbSub.textContent = `Correct answer: ${q.answer}`;
+        actionBtn.textContent = "Continue";
+        actionBtn.classList.add("wrong-btn");
+      }
+    }
+
+    function nextQuestion() {
+      if (hearts <= 0) {
+        showComplete(false);
+        return;
+      }
+      currentIndex++;
+      if (currentIndex >= currentQuestions.length) {
+        document.getElementById("progressFill").style.width = "100%";
+        showComplete(true);
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function showComplete(won) {
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("quizFooter").classList.add("hidden");
+      document.getElementById("completeView").classList.remove("hidden");
+
+      if (won) {
+        xp += sessionXp;
+        streak += 1;
+        localStorage.setItem("lq_xp", xp);
+        localStorage.setItem("lq_streak", streak);
+        updateStatsUI();
+        document.getElementById("completeTitle").textContent = "Lesson Complete! 🎉";
+        document.getElementById("completeMsg").textContent = `You earned +${sessionXp} XP! Streak: ${streak}`;
+      } else {
+        document.getElementById("completeTitle").textContent = "Out of Hearts 💔";
+        document.getElementById("completeMsg").textContent = "Take a quick breath and try the lesson again!";
+      }
+    }
+
+    function goHome() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("quizFooter").classList.add("hidden");
+      document.getElementById("completeView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
